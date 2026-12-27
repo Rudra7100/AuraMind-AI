@@ -4,3 +4,4 @@ python-dotenv>=1.0
 pytest>=8
 pypdf>=5,<7
 fastembed>=0.4
+plotly>=5

@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 from database import db  # noqa: E402
-from modules import chat, knowledge_base, memory, productivity, learning, agent_center, research, coding  # noqa: E402
+from modules import chat, knowledge_base, memory, productivity, learning, agent_center, research, coding, insights, settings  # noqa: E402
 
 st.set_page_config(page_title="AuraMind AI", page_icon="✨", layout="wide")
 db.init()
@@ -28,7 +28,7 @@ except Exception:
 with st.sidebar:
     st.title("✨ AuraMind AI")
     st.caption("Your personal intelligence. Your evolving AI workspace.")
-    page = st.radio("Workspace", ["AI Workspace", "Knowledge Base", "Productivity Hub", "Learning Lab", "Agent Command Center", "AI Research Lab", "Coding Workspace", "Memory Vault"])
+    page = st.radio("Workspace", ["AI Workspace", "Knowledge Base", "Productivity Hub", "Learning Lab", "Agent Command Center", "AI Research Lab", "Coding Workspace", "Memory Vault", "Journal", "Knowledge Graph", "Analytics", "Evaluation Lab", "Settings and Privacy"])
     key = secret or os.getenv("GROQ_API_KEY", "") or st.text_input("Groq API key", type="password")
     saved = db.run("SELECT value FROM user_preferences WHERE key='learn'")
     learn = st.toggle("Learn from my messages", value=bool(saved) and saved[0]["value"] == "1")
@@ -64,5 +64,15 @@ elif page == "AI Research Lab":
     research.render(key)
 elif page == "Coding Workspace":
     coding.render(key)
+elif page == "Journal":
+    insights.journal(key)
+elif page == "Knowledge Graph":
+    insights.graph()
+elif page == "Analytics":
+    insights.analytics()
+elif page == "Evaluation Lab":
+    insights.evaluation(key)
+elif page == "Settings and Privacy":
+    settings.render()
 else:
     memory.render()
