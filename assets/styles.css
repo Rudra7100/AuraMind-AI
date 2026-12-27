@@ -1,2 +1,25 @@
-[data-testid="stChatMessage"]{background:rgba(255,255,255,.9);border:1px solid #E2E8F0;border-radius:14px}
-[data-testid="stSidebar"]{background:#fff;border-right:1px solid #E2E8F0}
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap');
+:root{--ink:#0F172A;--iris:#5446D6;--line:#E3E5F1;--soft:#EFEDFD}
+.stApp p,.stApp label,.stApp input,.stApp textarea,.stApp li{font-family:'Instrument Sans',system-ui,sans-serif}
+.stApp h1,.stApp h2,.stApp h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink)}
+[data-testid="stHeader"],[data-testid="stBottom"]>div{background:transparent}
+.block-container{max-width:960px;padding-top:3.5rem}
+[data-testid="stSidebar"]{background:#FFFFFFF2;border-right:1px solid var(--line)}
+[data-testid="stSidebar"] .stButton button{justify-content:flex-start;border-radius:10px;min-height:2.3rem}
+[data-testid="stSidebar"] .stButton button>div{justify-content:flex-start}
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"]{background:var(--soft);color:var(--iris);border-color:transparent}
+.stMain .stButton button,.stDownloadButton button,.stFormSubmitButton button{border-radius:999px;border:1px solid var(--line);background:#fff}
+.stMain .stButton button:hover{border-color:var(--iris);color:var(--iris)}
+button:focus-visible{outline:2px solid var(--iris);outline-offset:2px}
+[data-testid="stChatMessage"]{background:#FFFFFFEB;border:1px solid var(--line);border-radius:18px;padding:1rem 1.2rem}
+[data-testid="stExpander"] details,[data-testid="stForm"],[data-testid="stMetric"]{background:#FFFFFFEB;border:1px solid var(--line);border-radius:14px}
+[data-testid="stMetric"]{padding:.8rem 1rem}
+[data-testid="stChatInput"]{border-radius:18px;box-shadow:0 8px 30px #5446D61F;background:#fff}
+.brand{display:flex;gap:.7rem;align-items:center;margin-bottom:.5rem}
+.brand i{width:34px;height:34px;border-radius:50%;background:conic-gradient(#5446D6,#22B8B0,#F59EB5,#5446D6);-webkit-mask:radial-gradient(circle,#0000 35%,#000 38%);mask:radial-gradient(circle,#0000 35%,#000 38%)}
+.brand b{font:700 1.35rem 'Bricolage Grotesque',system-ui,sans-serif;color:var(--ink)}
+.hero{text-align:center;padding:2.5rem 0 1.5rem}
+.hero .orb{width:110px;height:110px;margin:auto;border-radius:50%;background:conic-gradient(#5446D6,#22B8B0,#F59EB5,#5446D6);filter:blur(14px);opacity:.8}
+.hero h2{font-size:2.3rem;margin-top:1rem}
+.hero p{color:#475569}
+@media(max-width:640px){.hero h2{font-size:1.7rem}.block-container{padding-left:1rem;padding-right:1rem}}

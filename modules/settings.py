@@ -1,3 +1,5 @@
+import os
+
 import streamlit as st
 
 from core import backup
@@ -9,7 +11,7 @@ def render():
     st.caption("The API key, learning switch and wallpaper are in the sidebar. A backup holds all your private data.")
     if st.button("Prepare backup"):
         st.download_button("Download backup", backup.dump(), "auramind-backup.db")
-    up = st.file_uploader("Restore from a backup (replaces current data)", ["db"])
+    up = None if os.getenv("MULTI_USER") == "true" else st.file_uploader("Restore from a backup (replaces current data)", ["db"])
     if up and st.checkbox("Replace my current data") and st.button("Restore"):
         try:
             backup.restore(up.getvalue())

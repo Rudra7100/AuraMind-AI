@@ -17,7 +17,7 @@ def copy(source, target):
 def dump(path=None):
     with tempfile.TemporaryDirectory() as folder:
         out = Path(folder) / "backup.db"
-        copy(path or db.PATH, out)
+        copy(path or db.current(), out)
         return out.read_bytes()
 
 
@@ -36,5 +36,5 @@ def restore(data, path=None):
         names = {n for _, n in items}
         if not ok or not {"conversations", "messages", "memories"} <= names or any(t in ("trigger", "view") for t, _ in items):
             raise ValueError("This is not a valid AuraMind backup.")
-        copy(src, path or db.PATH)
+        copy(src, path or db.current())
     db.init(path)

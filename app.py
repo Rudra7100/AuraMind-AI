@@ -5,12 +5,34 @@ from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(Path(__file__).with_name(".env"), override=True, encoding="utf-8-sig")
 from database import db  # noqa: E402
 from modules import chat, knowledge_base, memory, productivity, learning, agent_center, research, coding, insights, settings  # noqa: E402
 
 st.set_page_config(page_title="AuraMind AI", page_icon="✨", layout="wide")
+try:
+    for name in ("MULTI_USER", "DAILY_LIMIT"):
+        if name in st.secrets:
+            os.environ[name] = str(st.secrets[name]).lower()
+except Exception:
+    pass
+if os.getenv("MULTI_USER") == "true":
+    if not st.user.is_logged_in:
+        st.title("AuraMind AI")
+        st.write("Sign in to open your private workspace. Your messages are processed by Groq and stored on this app's server.")
+        st.button("Sign in with Google", on_click=st.login)
+        st.stop()
+    with st.sidebar:
+        st.caption(f"Signed in as {st.user.email}")
+        st.button("Sign out", on_click=st.logout)
+try:
+    if str(st.secrets.get("PUBLIC_DEMO", "")).lower() == "true":
+        os.environ["PUBLIC_DEMO"] = "true"
+except Exception:
+    pass
 db.init()
+if os.getenv("PUBLIC_DEMO") == "true":
+    st.caption("Public demo: your data is temporary and is lost on refresh. Don't enter private information.")
 
 WALLS = {
     "Daylight White": "background-color:#F8FAFC;background-image:radial-gradient(#CBD5E1 1px,transparent 1px);background-size:22px 22px",
@@ -25,10 +47,24 @@ try:
 except Exception:
     secret = ""
 
+NAV = {
+    "Think": {"AI Workspace": "chat", "Memory Vault": "psychology", "Knowledge Base": "library_books", "Knowledge Graph": "hub"},
+    "Do": {"Agent Command Center": "smart_toy", "Productivity Hub": "task_alt", "AI Research Lab": "science", "Coding Workspace": "code"},
+    "Grow": {"Learning Lab": "school", "Journal": "edit_note", "Analytics": "monitoring", "Evaluation Lab": "balance"},
+    "Account": {"Settings and Privacy": "settings"},
+}
+
 with st.sidebar:
-    st.title("✨ AuraMind AI")
-    st.caption("Your personal intelligence. Your evolving AI workspace.")
-    page = st.radio("Workspace", ["AI Workspace", "Knowledge Base", "Productivity Hub", "Learning Lab", "Agent Command Center", "AI Research Lab", "Coding Workspace", "Memory Vault", "Journal", "Knowledge Graph", "Analytics", "Evaluation Lab", "Settings and Privacy"])
+    st.markdown('<div class="brand"><i></i><b>AuraMind AI</b></div>', unsafe_allow_html=True)
+    page = st.session_state.setdefault("page", "AI Workspace")
+    for group, items in NAV.items():
+        st.caption(group)
+        for name, icon in items.items():
+            st.button(name, icon=f":material/{icon}:", key=f"nav{name}", width="stretch",
+                      type="primary" if name == page else "tertiary",
+                      on_click=st.session_state.update, kwargs={"page": name})
+    box = st.expander("Appearance", expanded=True)
+with box:
     key = secret or os.getenv("GROQ_API_KEY", "") or st.text_input("Groq API key", type="password")
     saved = db.run("SELECT value FROM user_preferences WHERE key='learn'")
     learn = st.toggle("Learn from my messages", value=bool(saved) and saved[0]["value"] == "1")
@@ -75,4 +111,4 @@ elif page == "Evaluation Lab":
 elif page == "Settings and Privacy":
     settings.render()
 else:
-    memory.render()
+    memory.render(key)

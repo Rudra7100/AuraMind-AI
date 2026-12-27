@@ -2,6 +2,19 @@ import streamlit as st
 
 from core import ai_engine, memory_engine
 from database import db
+from modules import actions
+
+
+STARTERS = {"Plan my week": "Help me plan my week. Ask what I need to get done.",
+            "Teach me something": "Explain one useful Python concept with an example.",
+            "Challenge an idea": "I want to test an idea. Ask me to describe it, then challenge it."}
+
+
+def welcome():
+    st.markdown('<div class="hero"><div class="orb"></div><h2>What are we working on?</h2>'
+                '<p>Ask a question, or pick a place to start.</p></div>', unsafe_allow_html=True)
+    for col, (label, text) in zip(st.columns(3), STARTERS.items()):
+        col.button(label, width="stretch", on_click=st.session_state.update, kwargs={"starter": text})
 
 
 def render(key, auto_learn):
@@ -27,6 +40,8 @@ def render(key, auto_learn):
                 db.run("DELETE FROM conversations WHERE id=?", (cid,))
                 st.session_state.cid = None
                 st.rerun()
+    if not msgs and "starter" not in st.session_state:
+        welcome()
     for m in msgs:
         with st.chat_message(m["role"]):
             st.markdown(m["content"])
@@ -34,10 +49,12 @@ def render(key, auto_learn):
     if msgs and msgs[-1]["role"] == "assistant":
         with st.expander("Copy latest response"):
             st.code(msgs[-1]["content"], language=None)
-    choice = st.selectbox("Model", ["Auto", ai_engine.FAST, ai_engine.SMART])
-    advocate = st.toggle("Devil's Advocate")
+        actions.render(key, cid, msgs)
+    left, right = st.columns([2, 1], vertical_alignment="bottom")
+    choice = left.selectbox("Model", ["Auto", ai_engine.FAST, ai_engine.SMART])
+    advocate = right.toggle("Devil's Advocate")
     retry = bool(msgs) and st.button("Regenerate / retry")
-    prompt = st.chat_input("Ask AuraMind", max_chars=8000)
+    prompt = st.chat_input("Ask AuraMind", max_chars=8000) or st.session_state.pop("starter", None)
     if not (prompt or retry):
         if st.session_state.get("review", (None,))[0] == cid and cid:
             with st.expander("🔍 Devil's Advocate & Fact-Check"):

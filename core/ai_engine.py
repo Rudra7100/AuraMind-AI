@@ -10,6 +10,9 @@ def route(text):
 
 
 def client(key):
+    if os.getenv("MULTI_USER") == "true":
+        from database import db
+        db.use_quota(int(os.getenv("DAILY_LIMIT", "50")))
     from openai import OpenAI
     return OpenAI(api_key=key, base_url="https://api.groq.com/openai/v1", timeout=60, max_retries=2)
 

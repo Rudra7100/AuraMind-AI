@@ -1,6 +1,6 @@
 import streamlit as st
 
-from core import ai_engine
+from core import ai_engine, pdf_export
 
 SYSTEM = ('Write a research brief in markdown: research questions, outline, summary, comparison of viewpoints, '
           'advantages, disadvantages, conclusions and what to verify. You have no web access: do not invent '
@@ -24,3 +24,4 @@ def render(key):
     if "research" in st.session_state:
         st.markdown(st.session_state.research)
         st.download_button("Download .md", st.session_state.research, "research.md")
+        st.download_button("Download .pdf", pdf_export.to_pdf(st.session_state.research), "research.pdf")

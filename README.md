@@ -1,19 +1,29 @@
-# AuraMind AI (part 1)
-Chat with saved history, model routing, Devil's Advocate, wallpapers and a memory vault.
+# AuraMind AI
+A single-user AI workspace built with Streamlit, SQLite and Groq.
 
-## Run locally (Python 3.11+)
-    python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+## Features
+Chat with history, model routing, Devil's Advocate and chat-to-action; memory vault; document Q&A with page
+citations; tasks, goals, habits and AI planner; flashcards and quizzes; text-only agent; research and coding
+helpers; journal, knowledge graph, analytics, model comparison, backup and restore.
+
+## Architecture
+`app.py` routes to `modules/` (pages), which use `core/` (AI and logic) and `database/` (SQLite).
+Documents are chunked, embedded locally with fastembed and ranked by cosine similarity.
+
+## Run (Python 3.11+)
+    python -m venv .venv
+    .venv\Scripts\activate        # macOS/Linux: source .venv/bin/activate
     pip install -r requirements.txt
-    cp .env.example .env    # add GROQ_API_KEY
+    copy .env.example .env        # macOS/Linux: cp; then add GROQ_API_KEY
     streamlit run app.py
     python -m pytest
 
-## Publish and deploy
-    git init && git add . && git commit -m "AuraMind part 1" && git branch -M main
-    git remote add origin https://github.com/YOUR_USER/AuraMind-AI.git && git push -u origin main
-On share.streamlit.io create an app from the repo with `app.py`. Put `GROQ_API_KEY="..."` in the app's Secrets.
+## Deploy
+Create an app on share.streamlit.io from the repo with `app.py`, and add `GROQ_API_KEY="..."` under Secrets.
 
-## Limits
-Single user only: anyone who can open a deployed copy shares one database and, if set, your API key. Keep it private.
-Community Cloud storage is not permanent, so SQLite data can be lost. The secret filter is pattern-based and can miss things.
-Messages, recalled memories and recent history are sent to Groq.
+## Limitations
+- Single user, no login: visitors to a public deployment share data and API quota. Keep it private.
+- Community Cloud storage is temporary. The database is not encrypted.
+- Prompt-injection and secret filtering reduce risk but cannot eliminate it.
+- Research has no live web access; the agent only writes text.
+- Not built: OCR for scanned PDFs, document comparison view, error logging, document/journal graph links.
