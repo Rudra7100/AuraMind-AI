@@ -1,0 +1,6 @@
+streamlit>=1.40,<2
+openai>=1.50,<3
+python-dotenv>=1.0
+pytest>=8
+pypdf>=5,<7
+fastembed>=0.4
