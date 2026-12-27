@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 from database import db  # noqa: E402
-from modules import chat, knowledge_base, memory, productivity  # noqa: E402
+from modules import chat, knowledge_base, memory, productivity, learning  # noqa: E402
 
 st.set_page_config(page_title="AuraMind AI", page_icon="✨", layout="wide")
 db.init()
@@ -28,7 +28,7 @@ except Exception:
 with st.sidebar:
     st.title("✨ AuraMind AI")
     st.caption("Your personal intelligence. Your evolving AI workspace.")
-    page = st.radio("Workspace", ["AI Workspace", "Knowledge Base", "Productivity Hub", "Memory Vault"])
+    page = st.radio("Workspace", ["AI Workspace", "Knowledge Base", "Productivity Hub", "Learning Lab", "Memory Vault"])
     key = secret or os.getenv("GROQ_API_KEY", "") or st.text_input("Groq API key", type="password")
     saved = db.run("SELECT value FROM user_preferences WHERE key='learn'")
     learn = st.toggle("Learn from my messages", value=bool(saved) and saved[0]["value"] == "1")
@@ -56,5 +56,7 @@ elif page == "Knowledge Base":
     knowledge_base.render(key)
 elif page == "Productivity Hub":
     productivity.render(key)
+elif page == "Learning Lab":
+    learning.render(key)
 else:
     memory.render()
